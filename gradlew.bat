@@ -1,3 +1,4 @@
+@if exist C:\jbit_dev\bin\setenv21.cmd call C:\jbit_dev\bin\setenv21.cmd
 @if "%DEBUG%" == "" @echo off
 @rem ##########################################################################
 @rem
