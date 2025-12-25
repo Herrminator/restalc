@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    
+<!-- 
+    String html = rstr(R.string.html_details
+1        , calc_.getConcentration()
+2        , GraphView.hm(calc_.getTime(), 0f, "%d:%02d")
+3        , calc_.getMealDelay() * 60
+4        , res_. getStringArray(R.array.sex)[pref_.getInt("sex", Promille.MALE)]
+5        , pref_.getInt("age",    0)
+6        , pref_.getInt("height", 0)
+7        , pref_.getInt("weight", 0)
+8        , pref_.getFloat("liquids", 0f)
+9        , pref_.getFloat("alocohol", 0f) * 1000f
+10       , calc_.getTBW()
+11       , calc_.getReduction()
+12       , rstr( calc_.getMethod() == Promille.WIDMARK ? R.string.html_widmark : R.string.html_watson)
+13       , calc_.rest(calc_.getTime()).avg    // ‰ right after drinking
+14       , GraphView.hm(calc_.getDelayed(), 0f, "%d:%02d") // time for max. ‰
+15       , max.avg // avg. max. ‰
+16       , GraphView.hm(calc_.timeFor(max.add(calc_.getDelayed()), 0.0f).avg, 0f, "%d:%02d") // sober after
+    );
+ -->
+ 
+    <string name="html_details"><![CDATA[<html>
+<head>
+<meta http-equiv=\"Content-Type\" content=\"text/html;charset=UTF-8\" />
+<style type=\"text/css\">
+h1 { font-size: 1.2em; }
+</style>
+
+</head>
+<body>
+  <h1>Ausgangsdaten</h1>
+  %4$s, %5$d Jahre, %7$dkg, Größe %6$dcm, Verzögerung durch Mageninhalt %3$.0fmin.
+
+  <h1>Berechnungsbasis</h1>
+  <ul>
+    <li>Gesamtkörperwasser (<i>TBW</i>): %10$.1fl</li>
+    <li>Widmark-Faktor <i>r</i>: %11$.2f</li>
+    <li>Konsumierte Getränke: %8$.1fl;</li>
+    <li>Konsumierter Alkohol: %9$.1fg;</li>
+    <li>Theor. Maximalkonzentration (<i>C<sub>0</sub></i>): %1$.2f&#x2030;</li>
+  </ul>
+  
+  <h1>Durchsnittsergebnisse</h1>
+  <ul>
+    <li>Konzentration bei Trinkende (%2$sh): %13$.2f&#x2030;</li>
+    <li>Max. Konzentration nach %14$sh : %15$.2f&#x2030;</li>
+    <li>Vollständig nüchtern nach %16$sh.</li>
+  </ul>
+  
+  <h1>Berechnungsmethode</h1>
+  %12$s (siehe <a href=\"#sources\">Quellen</a>).<br/>
+  <br/>
+  <b><i>C<sub>0</sub> = A / (m * r)</i></b><br/>
+  <br/>
+  <b><i>C<sub>0</sub></i></b> ist die (theoretische) Blutalkohol-Konzentration zur Null-Zeit,
+  <b><i>A</i></b> der konsumierte Alkohol, <b><i>m</i></b> Die Körpermasse und
+  <b><i>r</i></b> der Widmark-Reduktionsfaktor.<br/>
+  <br/>
+  Der verwendete Widmark-Factor war hier: <i>r</i>=%11$.2f.
+  
+  <a name=\"sources\">
+  <h1>Quellen</h1>
+  [Widmark 1932]:<br/>
+    Widmark, E. M. P.; 1932, Principles and Applications of 
+    Medicolegal Alcohol Determination, translated into English
+    by R. C. Baselt, Department of Pathology, University of California,
+    Davis<br/>
+  <br/>
+    
+  [<a href=\"https://dionysus.psych.wisc.edu/documents/WatsonP1981a.pdf\">Watson 1981</a>]:<br/>
+    Prediction of Blood Alcohol Concentration in Human Subjects: Updating
+    the Widmark Equation,  P.E. Watson , 42:7 J. Stud. on Alcohol 547 (1981).<br/>
+  <br/>
+  
+  [Dubowski 85]:<br/>
+    Distribution and Elimination of Alcohol: Highway Safety Aspects,
+    K.M. Dubowski, Absorption,  J. Stud. on Alcohol 95-108 (Supp. No. 10 1985).<br/>
+  <br/>
+  
+  [Wikipedia de]:<br/>
+  <a href=\"https://de.wikipedia.org/wiki/Blutalkoholkonzentration#Berechnung_der_BAK\">https://de.wikipedia.org/wiki/Blutalkoholkonzentration</a>
+  (german).<br/>
+  <br/>
+  
+</body>
+</html>]]></string>
+    
+    <string name="html_watson"><![CDATA[
+        Widmark-Formel mit Korreketuren nach Watson. Der Faktor <b><i>r</i></b>
+        wird aus dem <i>TBW</i> berechnet, das auch vom Alter einer Person abhängt
+    ]]></string>
+    <string name="html_widmark">
+        Widmark-Formal
+    </string>
+    
+</resources>

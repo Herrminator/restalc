@@ -1,0 +1,73 @@
+<resources>
+
+    <string name="app_name">Restalc</string>
+    <string name="title_activity_restalc">Restalc</string>
+    <string name="title_activity_view">Restalc Grafik</string>
+    <string name="title_activity_details">Detailergebnisse</string>
+    <string name="title_drink_dialog">Getränk bearbeiten</string>
+    <string name="menu_settings">Einstellungen</string>
+    <string name="label_drink">Getränk</string>
+    <string name="label_drinks">Getränke</string>
+    <string name="label_amount">Menge (l)</string>
+    <string name="label_percent">Alkohol (%)</string>
+    <string name="label_done">Berechnen&#x2026;</string>
+    <string name="label_settings">Einstellungen</string>
+    <string name="label_time">Trinkdauer (h)</string>
+    <string name="label_meal">Mahlzeit</string>
+    <string name="label_sex">Geschlecht</string>
+    <string name="label_weight">Gewicht (kg)</string>
+    <string name="label_height">Größe (cm)</string>
+    <string name="label_age">Alter</string>
+    <string name="label_legal">Alkoholgrenze (&#x2030;)</string>
+    <string name="label_advanced">Erweiterte Einstellungen</string>
+    <string name="label_method">Berechnungsmethode</string>
+    <string name="label_var">Fehlertoleranz +/-</string>
+    <string name="label_rate">Metabolismus (&#x2030;/h)</string>
+    <string name="label_rvar">Metabolismus-Toleranz</string>
+    <string name="label_rf">Korrekturfaktor (weibl.)</string>
+    <string name="label_rm">Korrekturfaktor (männl.)</string>
+    <string name="label_advreset">Standardwerte</string>
+    <string name="label_advhelp">Informationen&#x2026;</string>
+    <string name="label_details">Details&#x2026;</string>
+    <string name="label_edit">Bearbeiten</string>
+    <string name="label_delete">Löschen</string>
+    <string name="label_new">Neu</string>
+    
+    <string name="url_advhelp">http://de.wikipedia.org/wiki/Blutalkoholkonzentration#Berechnung_der_BAK</string>
+
+    <string-array name="meals">
+        <item>Keine</item>
+        <item>Klein</item>
+        <item>Normal</item>
+        <item>Groß</item>
+    </string-array>
+
+
+    <string-array name="sex">
+        <item>weiblich</item>
+        <item>männlich</item>
+    </string-array>
+
+    <string-array name="methods">
+        <item>Widmark</item>
+        <item>Widmark / Watson</item>
+    </string-array>
+    
+    <string name="new_drink">(Legen sie ein neues Getränk an)</string>
+    <string name="drink_format">%1$s %2$.1f%%, %3$.2f l</string>
+    <string name="sample_drinks">Bier;5.5;0.3|Wein;12.0;0.7|Aperitif;20.0;0.0|Schnaps;40;0.0|Radler;3;0</string>
+    <string name="txt_maximum">Maximum nach ca. %1$sh erreicht</string>
+    <string name="txt_sober">Nüchtern</string>
+    <string name="txt_units_hr">h</string>
+    <string name="txt_after_drinks">nach Trinkende</string>
+    <string name="txt_avg">Durch.</string>
+    <string name="txt_min">&#x2000;Min.</string>
+    <string name="txt_max">&#x2000;Max.</string>
+    
+    <string name="help_tap">Zum Bearbeiten nocheinmal berühren</string>
+    
+    <string name="error_name">Bitte benennen sie ihr Getränk!</string>
+    <string name="error_percent">Wasser zählt nicht!</string>
+    <string name="error_drink_required">Lassen sie bitte ein Getränk stehen!</string>
+    
+</resources>

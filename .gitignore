@@ -1,0 +1,12 @@
+/.gradle
+/app/build
+/app/release
+/build
+gradle.properties
+local.properties
+*.apk
+*.class
+*.bak
+*.org
+*.org.java
+*.sav

@@ -1,0 +1,31 @@
+apply plugin: 'com.android.application'
+
+android.applicationVariants.all { variant ->
+    variant.outputs.all {
+        outputFileName = "Restalc-${variant.name}-${variant.versionName}.apk"
+    }
+}
+
+android {
+    compileSdkVersion 27
+    buildToolsVersion "27.0.3"
+
+    defaultConfig {
+        applicationId "com.johler.restalc"
+        minSdkVersion 10
+        targetSdkVersion 25
+        versionCode 3
+        versionName "0.2.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.txt'
+        }
+    }
+}
+
+dependencies {
+    compile 'com.android.support:support-v4:18.0.0'
+}

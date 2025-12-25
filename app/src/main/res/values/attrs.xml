@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <declare-styleable name="GraphView">
+    <attr name="scale" format="float" />
+  </declare-styleable>
+
+  <declare-styleable name="DrinkItemView">
+    <attr name="name"    format="string" />
+    <attr name="amount"  format="float" />
+    <attr name="percent" format="float" />
+  </declare-styleable>
+</resources>
