@@ -1,4 +1,6 @@
 apply plugin: 'com.android.application'
+// well, at least another 2MB added to APK ;)
+apply plugin: 'org.jetbrains.kotlin.android'
 
 android.applicationVariants.all { variant ->
     variant.outputs.all {
@@ -9,8 +11,10 @@ android.applicationVariants.all { variant ->
 android {
     defaultConfig {
         applicationId "com.johler.restalc"
-        minSdkVersion 14
-        targetSdkVersion 36
+        minSdkVersion 28
+        // Until I find out how to fix the edge-to-edge changes. See Upgrade Assistant, 34 -> 35, paragraph (6)
+        //noinspection OldTargetApi
+        targetSdkVersion 34
         versionCode 4
         versionName "0.2.1"
     }
@@ -27,4 +31,38 @@ android {
     compileSdk {
         version = release(36)
     }
+
+    dependencies {
+
+        /*
+        // This seems to increase the APK-size from 60k (!) to 6MB!!!
+        implementation "androidx.appcompat:appcompat:$appcompat_version"
+        // For loading and tinting drawables on older versions of the platform
+        implementation "androidx.appcompat:appcompat-resources:$appcompat_version"
+
+        def appcompat_version = "1.7.1"
+
+        // https://stackoverflow.com/a/76330184/10545609
+        constraints {
+            implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22") {
+                because("kotlin-stdlib-jdk7 is now a part of kotlin-stdlib")
+            }
+            implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22") {
+                because("kotlin-stdlib-jdk8 is now a part of kotlin-stdlib")
+            }
+        }
+        So instead, as long as we're targeting Android 9 (SDK 28):
+        */
+        implementation "com.android.support:appcompat-v7:28.0.0" // only 2MB bloat
+
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_17
+    }
 }
+
