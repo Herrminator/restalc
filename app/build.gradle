@@ -32,6 +32,10 @@ android {
         version = release(36)
     }
 
+    androidResources {
+        generateLocaleConfig true
+    }
+
     dependencies {
 
         /*
