@@ -1,11 +1,16 @@
 package com.johler.restalc;
 
-import android.net.Uri;
-import android.os.Bundle;
-import android.app.Activity;
+import static android.app.UiModeManager.MODE_NIGHT_NO;
+import static android.app.UiModeManager.MODE_NIGHT_YES;
+import static android.support.v7.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
+
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
+import android.net.Uri;
+import android.os.Bundle;
+import android.support.v7.app.AppCompatActivity;
+import android.support.v7.app.AppCompatDelegate;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -17,16 +22,22 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
 
-public class Restalc extends Activity {
-  
+import com.johler.restalc.ifc.App;
+
+import java.util.Map;
+
+public class Restalc extends AppCompatActivity implements App<AppCompatActivity, AppCompatDelegate> {
+
+  private static final int  MY_ACCEPTABLE_DRINKING_AGE = 16;
+  private static final int DARK_MODE_DEFAULT = 2;
+  // see R.array.dark_mode
+  private static final Map<Integer, Integer> DARK_MODE = Map.of(0, MODE_NIGHT_YES, 1, MODE_NIGHT_NO, 2, MODE_NIGHT_FOLLOW_SYSTEM);
+
+
   private SharedPreferences   pref_   = null;
   private Resources           res_    = null;
   private ViewGroup           cnr_    = null;
   private Promille            calc_   = null;
-  private int  MY_ACCEPTABLE_DRINKING_AGE = 16;
-
-
-
   private float floatCtl(int id) { return Promille.parseFloatLoc(((EditText) findViewById(id)).getText().toString()); }
   private int   intCtl(int id)   { return Integer.parseInt(((EditText) findViewById(id)).getText().toString()); }
   
@@ -42,7 +53,7 @@ public class Restalc extends Activity {
   }
   private void intCtl(int id, String prefKey, int dflt) { intCtl(id, prefKey, "%d", dflt); }
   
-  private void savePreferences() {
+  public void savePreferences() {
     SharedPreferences.Editor ed = pref_.edit();
     ed.putFloat("time",   floatCtl(R.id.edit_time));
     ed.putInt(  "meal",   ((Spinner)  findViewById(R.id.spinner_meal)).getSelectedItemPosition());
@@ -51,7 +62,9 @@ public class Restalc extends Activity {
     ed.putInt(  "height", intCtl(R.id.edit_height));
     ed.putInt(  "age",    intCtl(R.id.edit_age));
     ed.putFloat("legal",  floatCtl(R.id.edit_legal));
-    
+
+    ed.putInt(  "dark",    ((Spinner)  findViewById(R.id.spinner_dark)).getSelectedItemPosition());
+
     calc_.setConfig(ed, ((Spinner)findViewById(R.id.spinner_method)).getSelectedItemPosition(),
                     floatCtl(R.id.edit_var), floatCtl(R.id.edit_rate), floatCtl(R.id.edit_rvar),
                     floatCtl(R.id.edit_rf),  floatCtl(R.id.edit_rm),
@@ -62,19 +75,19 @@ public class Restalc extends Activity {
     ed.putInt("advanced", findViewById(R.id.layout_advanced).getVisibility());
     
     saveDrinks(ed);
-    ed.commit();
+    ed.commit(); // Do *NOT* us ed.apply(), in case we're force closing...
   }
   
   private void loadPreferences() {
     floatCtl(R.id.edit_time, "time", 3.0f);
-    ((Spinner)   findViewById(R.id.spinner_meal)).setSelection(pref_.getInt("meal", Promille.REGULAR));
-    ((Spinner)   findViewById(R.id.spinner_sex)) .setSelection(pref_.getInt("sex",  Promille.MALE));
+    ((Spinner)   findViewById(R.id.spinner_meal)).setSelection(pref_.getInt("meal", Promille.REGULAR), false);
+    ((Spinner)   findViewById(R.id.spinner_sex)) .setSelection(pref_.getInt("sex",  Promille.MALE), false);
     intCtl(R.id.edit_weight, "weight", 85);
     intCtl(R.id.edit_height, "height", 180);
     intCtl(R.id.edit_age,    "age",    42);
     floatCtl(R.id.edit_legal,"legal",  0.5f);
     
-    ((Spinner)   findViewById(R.id.spinner_method)).setSelection(calc_.getMethod());
+    ((Spinner)   findViewById(R.id.spinner_method)).setSelection(calc_.getMethod(), false);
     floatCtl(R.id.edit_var,  calc_.getVarPref());
     floatCtl(R.id.edit_rate, calc_.getRate());
     floatCtl(R.id.edit_rvar, calc_.getRVar(),    "%.4f");
@@ -84,6 +97,7 @@ public class Restalc extends Activity {
     int v = pref_.getInt("settings", View.VISIBLE);
     findViewById(R.id.layout_settings).setVisibility(v);
     ((CheckedTextView) findViewById(R.id.label_settings)).setChecked(v == View.VISIBLE);
+    ((Spinner)   findViewById(R.id.spinner_dark)).setSelection(pref_.getInt("dark", DARK_MODE_DEFAULT), false);
 
     v = pref_.getInt("advanced", View.GONE);
     findViewById(R.id.layout_advanced).setVisibility(v);
@@ -128,6 +142,22 @@ public class Restalc extends Activity {
     findViewById(R.id.edit_var)   .setEnabled( isWatson); // TODO: widmark m/f-var controls
     findViewById(R.id.edit_rf)    .setEnabled(!isWatson);
     findViewById(R.id.edit_rm)    .setEnabled(!isWatson);
+  }
+
+  private int nightModeFromSelection(int sel) {
+      // if Map.getOrDefault can produce a NPE, then there's no need to use it...
+      Integer mode = DARK_MODE.get(sel);
+      if (mode == null)  mode = MODE_NIGHT_FOLLOW_SYSTEM;
+      return mode;
+  }
+
+  private void setDarkMode(boolean fromUi, boolean allowRestart) {
+      // TODO: this should all happen automatically - at least on SDK 29+ (Android 10+)
+      int mode = nightModeFromSelection(fromUi ?
+              ((Spinner) findViewById(R.id.spinner_dark)).getSelectedItemPosition() :
+              pref_.getInt("dark", DARK_MODE_DEFAULT));
+
+      Util.setDarkMode(this, allowRestart, mode);
   }
 
   protected DrinkItemView getSelectedDrink() {
@@ -190,25 +220,34 @@ public class Restalc extends Activity {
   @Override
   public void onCreate(Bundle savedInstanceState) {
       super.onCreate(savedInstanceState);
+
       res_  = getResources();
       pref_ = getSharedPreferences("restalc-prefs", MODE_PRIVATE);
       calc_ = new Promille(pref_);
 
       setContentView(R.layout.activity_restalc);
       cnr_  = (ViewGroup) findViewById(R.id.list_drinks);
-      
-      ((Spinner)   findViewById(R.id.spinner_method)).setOnItemSelectedListener(new OnItemSelectedListener() {
-        @Override public void onItemSelected(AdapterView<?> parent, View ctl, int pos, long id) { enableControls(); }
-        @Override public void onNothingSelected(AdapterView<?> parent) { }
-      });
+
+      setDarkMode(false, false);
+
   }
 
   @Override
   protected void onResume() {
     super.onResume();
-    // According to http://developer.android.com/reference/android/app/Activity.html,
-    // onResume gets called after onCreate anyway, so load the preferences here
-    loadPreferences();
+      // According to http://developer.android.com/reference/android/app/Activity.html,
+      // onResume gets called after onCreate anyway, so load the preferences here
+      loadPreferences();
+
+      // set the listeners after loading the preferences to avoid callbacks during loading
+      ((Spinner)   findViewById(R.id.spinner_dark)).setOnItemSelectedListener(new OnItemSelectedListener() {
+          @Override public void onItemSelected(AdapterView<?> parent, View ctl, int pos, long id) { setDarkMode(true, true); }
+          @Override public void onNothingSelected(AdapterView<?> parent) { }
+      });
+      ((Spinner)   findViewById(R.id.spinner_method)).setOnItemSelectedListener(new OnItemSelectedListener() {
+          @Override public void onItemSelected(AdapterView<?> parent, View ctl, int pos, long id) { enableControls(); }
+          @Override public void onNothingSelected(AdapterView<?> parent) { }
+      });
   }
   
   @Override

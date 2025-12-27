@@ -1,12 +1,11 @@
 package com.johler.restalc;
 
-import com.johler.restalc.Promille.Val;
+import static com.johler.restalc.Util.isDarkMode;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Paint.Style;
 import android.graphics.Path;
@@ -15,8 +14,10 @@ import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.View;
 
+import com.johler.restalc.Promille.Val;
+
 public class GraphView extends View {
-  private float NORMAL    = 24f;
+    private float NORMAL    = 24f;
   private float SMALL     = 16f;
   private float PIXEL     =  1f;
 
@@ -26,7 +27,9 @@ public class GraphView extends View {
   private Paint     paint_  = new Paint();
   private Path      path_   = new Path();
   private Resources res_    = null;
-  
+
+  private ColorMap colorMap = null;
+
   private int w, h;
   
   public GraphView(Context ctx) {
@@ -50,6 +53,8 @@ public class GraphView extends View {
     NORMAL = res_.getDimensionPixelSize(R.dimen.fontNormal);
     SMALL  = res_.getDimensionPixelSize(R.dimen.fontSmall);
     PIXEL  = res_.getDimensionPixelSize(R.dimen.onePixel);
+
+    colorMap = new ColorMap(isDarkMode(ctx));
   }
 
   public void setCalculator(Promille calc) {
@@ -96,8 +101,8 @@ public class GraphView extends View {
     if (fmt == null) fmt = "%.2f";
     float line = prt.y;
 
-    Integer[] c = { 0, 0, 0, 0, 0 };
-    for (int i = 0; i < c.length; i++) if (i < colors.length)  c[i] = colors[i]; else c[i] = Color.BLACK;
+    int[] c = { 0, 0, 0, 0, 0 };
+    for (int i = 0; i < c.length; i++) if (i < colors.length)  c[i] = colors[i]; else c[i] = colorMap.TEXT;
 
     
     prt.print(label,                  0f,               line,  c[0], NORMAL, BOLD);
@@ -156,19 +161,21 @@ public class GraphView extends View {
 
     Printer prt = new Printer(cv, 0f, hl, wc);
 
+    paint_.setColor(colorMap.TEXT);
+
     // Show basic info on top
     prt.print(rstr(R.string.txt_maximum, hm(delay, 0f, "%d:%02d")));
     String hr  = rstr(R.string.txt_units_hr);
     prt.adv(3);
     String hra = hr + " " + rstr(R.string.txt_after_drinks);
     prval(prt, "", rstr(R.string.txt_avg), rstr(R.string.txt_min), rstr(R.string.txt_max), "", "%s",
-          Color.LTGRAY, Color.LTGRAY, Color.LTGRAY, Color.LTGRAY); prt.lf();
-    prval(prt, "", av, mn, mx, "\u2030", "\u2000%4.2f", Color.BLACK, av >= legal ? 0xffbf0000 : 0xff00bf00); prt.lf();
+          colorMap.DIM, colorMap.DIM, colorMap.DIM, colorMap.DIM); prt.lf();
+    prval(prt, "", av, mn, mx, "\u2030", "\u2000%4.2f", colorMap.TEXT, av >= legal ? colorMap.LIGHT_RED : colorMap.LIGHT_GREEN); prt.lf();
     prt.adv(hl/4f);
-    if (mx > legal)               { prval(prt, pm(legal), legtm, meal,  hr,  0xffbf0000, 0xffbf0000); prt.lf(); }
-    if (mx > .8f && legal != .8f) { prval(prt, pm(0.8f),  p8tm,  meal,  hr,  0xff7f0000, 0xff7f0000); prt.lf(); }
-    if (mx > .5f && legal != .5f) { prval(prt, pm(.5f),   p5tm,  meal,  hr,  0xff7f7f00, 0xff7f7f00); prt.lf(); }
-    prval(prt, rstr(R.string.txt_sober),       sober, meal, hra, 0xff00bf00, 0xff00bf00);
+    if (mx > legal)               { prval(prt, pm(legal), legtm, meal,  hr, colorMap.LIGHT_RED, colorMap.LIGHT_RED); prt.lf(); }
+    if (mx > .8f && legal != .8f) { prval(prt, pm(0.8f),  p8tm,  meal,  hr, colorMap.DARK_RED, colorMap.DARK_RED); prt.lf(); }
+    if (mx > .5f && legal != .5f) { prval(prt, pm(.5f),   p5tm,  meal,  hr, colorMap.DARK_YELLOW, colorMap.DARK_YELLOW); prt.lf(); }
+    prval(prt, rstr(R.string.txt_sober),       sober, meal, hra, colorMap.LIGHT_GREEN, colorMap.LIGHT_GREEN);
     prt.adv(hl/3f);
 
     // we need those values absolute from the beginning of drinking:
@@ -180,21 +187,21 @@ public class GraphView extends View {
     float xs    = w  / smx;                // x-pints  for 1.0
     float top   = h-mx*ys;
 
-    paint_.setColor(Color.LTGRAY);
+    paint_.setColor(colorMap.DIM);
     for (int i = 0; i < (int)(mx / 0.1f) + 1; i++)       // y-Grid
       cv.drawLine(0, h-i*ys*0.1f, w, h-i*ys*0.1f, paint_);
     for (int i = 0; i < (int)smx + 1; i++)             // x-Grid
       cv.drawLine(i*xs, h-dh, i*xs, h, paint_);
     
-    paint_.setColor(Color.BLACK);
+    paint_.setColor(colorMap.TEXT);
     
     // THE BAC GRAPH
     Path p = path_;  p.reset(); // min-max-outline
     p.moveTo(0,      h); p.lineTo(delay*xs, h-mn*ys); p.lineTo(smn*xs, h);
     p.lineTo(smx*xs, h); p.lineTo(delay*xs, h-mx*ys); p.close();
-    paint_.setColor(0x80dfdfff); paint_.setStyle(Style.FILL);
+    paint_.setColor(colorMap.TRANSPARENT_PALE_BLUE); paint_.setStyle(Style.FILL);
     cv.drawPath(p, paint_);
-    paint_.setColor(0xff00007f); paint_.setStyle(Style.STROKE);  paint_.setStrokeWidth(2);
+    paint_.setColor(colorMap.DARK_BLUE); paint_.setStyle(Style.STROKE);  paint_.setStrokeWidth(2);
     cv.drawPath(p, paint_);
     float[] avgLines = { 0f, h, delay*xs, h-max.avg*ys, delay*xs, h-max.avg*ys, (sav)*xs, h};
     cv.drawLines(avgLines, paint_); 
@@ -205,22 +212,22 @@ public class GraphView extends View {
     paint_.setTextSize(SMALL); paint_.setStyle(Style.FILL);
     
     if (max.max >= legal) { // legal limit
-      paint_.setColor(0xffbf0000);
+      paint_.setColor(colorMap.LIGHT_RED);
       cv.drawLine(0,  h - legal*ys, w, h - legal*ys, paint_);
       cv.drawText(pm(legal), 4, h - legal*ys+hls+1f, paint_);
     }
     if (max.max >= 0.8f && legal != .8f) { // 0.8 ‰
-      paint_.setColor(0xff7f0000);
+      paint_.setColor(colorMap.DARK_RED);
       cv.drawLine(0,  h - 0.8f*ys, w, h - 0.8f*ys, paint_);
       cv.drawText(pm(0.8f), 4, h - 0.8f*ys+hls+1f, paint_); // use String.format for locale conversion
     }
     if (max.max >= 0.5f && legal != .5f) { // 0.5 ‰
-      paint_.setColor(0xff7f7f00);
+      paint_.setColor(colorMap.DARK_YELLOW);
       cv.drawLine(0,  h - 0.5f*ys, w, h - 0.5f*ys, paint_);
       cv.drawText(pm(0.5f), 4, h - 0.5f*ys+hls+1f, paint_);
     }
 
-    paint_.setColor(Color.BLACK);
+    paint_.setColor(colorMap.TEXT);
 
     cv.drawLine(0, top, w, top, paint_);  // top hor. line and label
     cv.drawText(String.format("%.2f\u2030", mx), 4, top+hls, paint_);

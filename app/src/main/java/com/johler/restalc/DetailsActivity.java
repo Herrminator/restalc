@@ -1,18 +1,17 @@
 package com.johler.restalc;
 
-import java.util.IllegalFormatConversionException;
-
-import android.content.res.Configuration;
-import android.os.Build;
-import android.os.Bundle;
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
-import android.util.DisplayMetrics;
+import android.os.Build;
+import android.os.Bundle;
 import android.view.Menu;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
+import java.util.IllegalFormatConversionException;
+
+@SuppressWarnings("SameParameterValue")
 public class DetailsActivity extends Activity {
 
   private Resources           res_    = null;

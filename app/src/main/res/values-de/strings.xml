@@ -29,6 +29,7 @@
     <string name="label_advreset">Standardwerte</string>
     <string name="label_advhelp">Informationen&#x2026;</string>
     <string name="label_details">Details&#x2026;</string>
+    <string name="label_dark">Dunkles Design</string>
     <string name="label_edit">Bearbeiten</string>
     <string name="label_delete">Löschen</string>
     <string name="label_new">Neu</string>
@@ -52,7 +53,14 @@
         <item>Widmark</item>
         <item>Widmark / Watson</item>
     </string-array>
-    
+
+    <string-array name="dark_mode">
+        <!-- See  android.support.v7.app.AppCompatDelegate -->
+        <item>ein</item>
+        <item>aus</item>
+        <item>System-Einstellung</item>
+    </string-array>
+
     <string name="new_drink">(Legen sie ein neues Getränk an)</string>
     <string name="drink_format">%1$s %2$.1f%%, %3$.2f l</string>
     <string name="sample_drinks">Bier;5.5;0.3|Wein;12.0;0.7|Aperitif;20.0;0.0|Schnaps;40;0.0|Radler;3;0</string>
@@ -69,5 +77,6 @@
     <string name="error_name">Bitte benennen sie ihr Getränk!</string>
     <string name="error_percent">Wasser zählt nicht!</string>
     <string name="error_drink_required">Lassen sie bitte ein Getränk stehen!</string>
-    
+    <string name="warning_theme">Das neue Design konnte nicht aktiviert werden.\nDie App wird beendet!</string>
+
 </resources>
