@@ -3,8 +3,6 @@ package com.johler.restalc;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
-import android.content.DialogInterface;
-import android.content.DialogInterface.OnDismissListener;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.support.v7.widget.AppCompatEditText;
@@ -14,9 +12,10 @@ import android.view.ContextMenu;
 import android.view.MenuInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import java.util.Locale;
 
 public class DrinkItemView
   extends AppCompatEditText
@@ -31,6 +30,7 @@ public class DrinkItemView
   
   private Resources res_     = null;
   private boolean   focused_ = true;
+  private Locale    loc_     = null;
 
   public DrinkItemView(Context context) {
     super(context);
@@ -58,10 +58,11 @@ public class DrinkItemView
   
   protected void showValues() {
     if (isInEditMode()) { // Eclipse etc. (avoid resources???
-      if (name_ == null ||  name_.equals("")) setText("(Create Drink - IDE)");
-      else                                    setText(String.format("%1$s %2$.0f%%, %3$.1fl - IDE", name_, pct_, amount_));
+      //noinspection SetTextI18n  // It's exactly the point here...
+      if (name_ == null || name_.isEmpty()) setText("(Create Drink - IDE)");
+      else                                    setText(String.format(loc_,"%1$s %2$.0f%%, %3$.1fl - IDE", name_, pct_, amount_));
     }
-    else if (name_ == null ||  name_.equals("")) { // FIXME: String.isEmpty() requires API level 9 ??? 
+    else if (name_ == null || name_.isEmpty()) {
       setText(R.string.new_drink);
     } else {
       setText(res_.getString(R.string.drink_format, name_, pct_, amount_));
@@ -71,13 +72,15 @@ public class DrinkItemView
   protected void init(Context context, AttributeSet attrs) {
     main_ = (Activity) context;
     res_  = context.getResources();
+    loc_  = res_.getConfiguration().getLocales().get(0); // primary locale
 
     if (attrs != null) {
-      TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.DrinkItemView, 0, 0);
-      name_   = a.getString(R.styleable.DrinkItemView_name);
-      amount_ = a.getFloat(R.styleable.DrinkItemView_amount, 0f);
-      pct_    = a.getFloat(R.styleable.DrinkItemView_percent, 0f);
-      if (name_ == null) name_ = "";
+        try (TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.DrinkItemView, 0, 0)) {
+            name_ = a.getString(R.styleable.DrinkItemView_name);
+            amount_ = a.getFloat(R.styleable.DrinkItemView_amount, 0f);
+            pct_ = a.getFloat(R.styleable.DrinkItemView_percent, 0f);
+        }
+        if (name_ == null) name_ = "";
     }
 
     showValues();
@@ -89,11 +92,6 @@ public class DrinkItemView
     setOnClickListener(this);
     setOnCreateContextMenuListener(this);
     setOnFocusChangeListener(this);
-  }
-  
-  @Override
-  protected boolean getDefaultEditable() {
-    return true;
   }
 
   private Dialog editDlg_ = null;
@@ -107,39 +105,33 @@ public class DrinkItemView
     editDlg_.setTitle(R.string.title_drink_dialog);
     
     ((TextView) editDlg_.findViewById(R.id.edit_name))   .setText(name_);
-    ((TextView) editDlg_.findViewById(R.id.edit_percent)).setText(String.format("%.1f", pct_));
-    ((TextView) editDlg_.findViewById(R.id.edit_amount)) .setText(String.format("%.2f", amount_));
+    ((TextView) editDlg_.findViewById(R.id.edit_percent)).setText(String.format(loc_, "%.1f", pct_));
+    ((TextView) editDlg_.findViewById(R.id.edit_amount)) .setText(String.format(loc_, "%.2f", amount_));
 
-    ((Button) editDlg_.findViewById(R.id.button_ok)).setOnClickListener(new OnClickListener() {
-      @Override public void onClick(View v) {
+    editDlg_.findViewById(R.id.button_ok).setOnClickListener(v -> {
         name_ = ((TextView) editDlg_.findViewById(R.id.edit_name)).getText().toString();
         name_ = name_.replace('|', ' ').replace(';', ' ');
         String pct = ((TextView) editDlg_.findViewById(R.id.edit_percent)).getText().toString();
         String amt = ((TextView) editDlg_.findViewById(R.id.edit_amount)).getText().toString();
         pct_    = Promille.parseFloatLoc(pct);
         amount_ = Promille.parseFloatLoc(amt);
-        
-        Context ctx = editDlg_.getContext(); int d = Toast.LENGTH_SHORT;
-        if (name_.equals("")) { Toast.makeText(ctx, R.string.error_name,    d).show(); }
-        else if (pct_ <= 0)   { Toast.makeText(ctx, R.string.error_percent, d).show(); }
+
+        Context ectx = editDlg_.getContext(); int d = Toast.LENGTH_SHORT;
+        if (name_.isEmpty()) { Toast.makeText(ectx, R.string.error_name,    d).show(); }
+        else if (pct_ <= 0)   { Toast.makeText(ectx, R.string.error_percent, d).show(); }
         else {
           editDlg_.dismiss();
           showValues();
         }
-      }
     });
-    ((Button) editDlg_.findViewById(R.id.button_cancel)).setOnClickListener(new OnClickListener() {
-      @Override  public void onClick(View v) {
-        if (name_ == null || name_.equals("")) { // new drink
-          ViewGroup cnr = (ViewGroup) main_.findViewById(R.id.list_drinks);
+    editDlg_.findViewById(R.id.button_cancel).setOnClickListener(v -> {
+        if (name_ == null || name_.isEmpty()) { // new drink
+          ViewGroup cnr = main_.findViewById(R.id.list_drinks);
           cnr.removeView(self_);
         }
         editDlg_.cancel();
-      }
     });
-    editDlg_.setOnDismissListener(new OnDismissListener() {
-      @Override public void onDismiss(DialogInterface dialog) { editDlg_ = null; }
-    });
+    editDlg_.setOnDismissListener(dialog -> editDlg_ = null);
     editDlg_.show();
   }
   
@@ -156,11 +148,11 @@ public class DrinkItemView
     setSelection(0);
   }
 
-  class ContextMenuInfo implements ContextMenu.ContextMenuInfo {
-    private DrinkItemView view_ = null;
-    public ContextMenuInfo(DrinkItemView view) { view_ = view; }
-    public DrinkItemView getView()             { return view_; }
-  }
+    record ContextMenuInfo(DrinkItemView view_) implements ContextMenu.ContextMenuInfo {
+        public DrinkItemView getView() {
+            return view_;
+        }
+    }
 
   @Override
   protected ContextMenu.ContextMenuInfo getContextMenuInfo() {

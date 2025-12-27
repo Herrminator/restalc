@@ -48,20 +48,16 @@ object Util {
     }
 
     @JvmStatic
-    public fun confirm(ctx: Context, messageId: Int, action: () -> Unit?) {
+    fun confirm(ctx: Context, messageId: Int, action: () -> Unit?) {
         AlertDialog.Builder(ctx)
             .setMessage(messageId)
-            .setPositiveButton(
-                android.R.string.ok,
-                { dialog: DialogInterface?, which: Int -> action() })
-            .setNegativeButton(
-                android.R.string.cancel,
-                { _: DialogInterface?, _: Int -> })
+            .setPositiveButton(android.R.string.ok) { dialog: DialogInterface?, which: Int -> action() }
+            .setNegativeButton(android.R.string.cancel) { _: DialogInterface?, _: Int -> }
             .show()
     }
 
     @JvmStatic
-    public fun forceClose() {
+    fun forceClose() {
         Process.killProcess(Process.myPid())
     }
 

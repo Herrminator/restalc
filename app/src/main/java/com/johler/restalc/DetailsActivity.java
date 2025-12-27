@@ -3,7 +3,6 @@ package com.johler.restalc;
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.Menu;
 import android.webkit.WebSettings;
@@ -38,23 +37,6 @@ public class DetailsActivity extends Activity {
                pref.getInt(  "weight",  0),
                pref.getFloat("legal",   0.0f));
 
-/*
-    int screenSize = res_.getConfiguration().screenLayout & Configuration.SCREENLAYOUT_SIZE_MASK;
-
-    WebSettings.TextSize[] fonts = {WebSettings.TextSize.NORMAL, WebSettings.TextSize.SMALLER, WebSettings.TextSize.NORMAL, WebSettings.TextSize.LARGER, WebSettings.TextSize.LARGEST};
-    WebSettings.TextSize   font  = fonts[Math.min(screenSize, Configuration.SCREENLAYOUT_SIZE_XLARGE)];
-    int                    zoom  = 0;
-
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-      int density = res_.getConfiguration().densityDpi;
-      zoom = 100;
-      if      (density <= DisplayMetrics.DENSITY_LOW)    zoom = 50;
-      else if (density <  DisplayMetrics.DENSITY_MEDIUM) zoom = 75;
-      else if (density >= DisplayMetrics.DENSITY_HIGH)   zoom = 125;
-      else if (density >= DisplayMetrics.DENSITY_XHIGH)  zoom = 150;
-    }
-*/
-
     WebView viewer = findViewById(R.id.webview);
     WebSettings set = viewer.getSettings();
 
@@ -63,17 +45,7 @@ public class DetailsActivity extends Activity {
     set.setLoadWithOverviewMode(true);
     set.setBuiltInZoomControls(true);
 
-/*
-    if (zoom != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
-      set.setTextZoom(zoom);
-    } else {
-      set.setTextSize(font);
-    }
-*/
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-      set.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.TEXT_AUTOSIZING);
-    } else
-      viewer.setInitialScale(100);
+    set.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.TEXT_AUTOSIZING);
 
     Promille.Val max = calc.rest(calc.getDelayed());
 
@@ -100,7 +72,7 @@ public class DetailsActivity extends Activity {
         );
     } catch (IllegalFormatConversionException e) {
       html = "<html><body>"+
-      e.toString() +"<br>Conversion: " + String.valueOf(e.getConversion())
+              e +"<br>Conversion: " + e.getConversion()
       +"</pre></body></html>";
     }
     viewer.loadDataWithBaseURL(null, html, "text/html", "utf-8", null);

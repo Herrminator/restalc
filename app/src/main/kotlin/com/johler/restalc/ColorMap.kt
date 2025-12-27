@@ -5,6 +5,7 @@ import android.graphics.Color
 /**
  * TODO: Properly define these as resources
  */
+@Suppress("PropertyName") // for now...
 class ColorMap(nightMode: Boolean) {
 
     @JvmField
@@ -25,7 +26,6 @@ class ColorMap(nightMode: Boolean) {
     @JvmField
     val DARK_BLUE = 0xff00007f.toInt()
 
-    // first, hide some publics to find the usage ;(
     @JvmField
     var TEXT = Color.BLACK
 

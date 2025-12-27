@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     
 <!-- 
     String html = rstr(R.string.html_details
@@ -11,7 +11,7 @@
 6        , pref_.getInt("height", 0)
 7        , pref_.getInt("weight", 0)
 8        , pref_.getFloat("liquids", 0f)
-9        , pref_.getFloat("alocohol", 0f) * 1000f
+9        , pref_.getFloat("alcohol", 0f) * 1000f
 10       , calc_.getTBW()
 11       , calc_.getReduction()
 12       , rstr( calc_.getMethod() == Promille.WIDMARK ? R.string.html_widmark : R.string.html_watson)
@@ -22,7 +22,7 @@
     );
  -->
 
-    <string name="html_details"><![CDATA[<html>
+    <string name="html_details" tools:ignore="PluralsCandidate"><![CDATA[<html>
 <head>
 <meta http-equiv=\"Content-Type\" content=\"text/html;charset=UTF-8\" />
 <style type=\"text/css\">
@@ -36,7 +36,7 @@ h1 { font-size: 1.2em; }
 </head>
 <body>
   <h1>Input Data</h1>
-  %4$s, %5$d years, %7$dkg, height %6$dcm, delay by stomach contents %3$.0fmin.
+  %4$s, %5$d years, %7$dkg, height %6$dcm, delay by stomach contents %3$.0f min.
 
   <h1>Calculation Base</h1>
   <ul>
@@ -84,7 +84,7 @@ h1 { font-size: 1.2em; }
     K.M. Dubowski, Absorption,  J. Stud. on Alcohol 95-108 (Supp. No. 10 1985).<br/>
   <br/>
 
-  [Wikipedia de]:<br/>
+  [Wikipedia en]:<br/>
   <a href=\"https://en.wikipedia.org/wiki/Blood_alcohol_content#Estimated_blood_alcohol_content_by_intake\">https://en.wikipedia.org/wiki/Blood_alcohol_content</a>.<br/>
   <br/>
 
@@ -93,11 +93,11 @@ h1 { font-size: 1.2em; }
 
 
     <string name="html_watson"><![CDATA[
-        Widmarks formula with Watsons corrections. The facor <b><i>r</i></b>
+        Widmark\'s formula with Watson\'s corrections. The factor <b><i>r</i></b>
         is calculated, using the <i>TBW</i>, depending on a person\'s age
     ]]></string>
     <string name="html_widmark"><![CDATA[
-        Widmarks formula
+        Widmark\'s formula
     ]]></string>
     
 </resources>

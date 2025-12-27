@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     
 <!-- 
     String html = rstr(R.string.html_details
@@ -21,8 +21,8 @@
 16       , GraphView.hm(calc_.timeFor(max.add(calc_.getDelayed()), 0.0f).avg, 0f, "%d:%02d") // sober after
     );
  -->
- 
-    <string name="html_details"><![CDATA[<html>
+
+    <string name="html_details" tools:ignore="PluralsCandidate"><![CDATA[<html>
 <head>
 <meta http-equiv=\"Content-Type\" content=\"text/html;charset=UTF-8\" />
 <style type=\"text/css\">
@@ -36,7 +36,7 @@ h1 { font-size: 1.2em; }
 </head>
 <body>
   <h1>Ausgangsdaten</h1>
-  %4$s, %5$d Jahre, %7$dkg, Größe %6$dcm, Verzögerung durch Mageninhalt %3$.0fmin.
+  %4$s, %5$d Jahre, %7$dkg, Größe %6$dcm, Verzögerung durch Mageninhalt %3$.0f min.
 
   <h1>Berechnungsbasis</h1>
   <ul>

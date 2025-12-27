@@ -1,10 +1,11 @@
 package com.johler.restalc;
 
-import java.text.NumberFormat;
-import java.text.ParseException;
-
 import android.content.Context;
 import android.content.SharedPreferences;
+
+import java.text.NumberFormat;
+import java.text.ParseException;
+import java.util.Objects;
 
 
 public class Promille {
@@ -30,24 +31,24 @@ public class Promille {
   float time_  = 0f;
   float legal_ = 0f;
   
-  public class Val {
+  public static class Val {
     public float min = 0f, avg = 0f, max;
     public Val() {}
     public Val(float mn, float av, float mx) { min = mn; avg = av; max = mx; }
     
-    public Val add(float rhs)  { return new Val(min+rhs, avg+rhs, max+rhs); } public Val sub(float rhs) { return add(-rhs); }
-    public Val mult(float rhs) { return new Val(min*rhs, avg*rhs, max*rhs); } public Val div(float rhs) { return mult(1f/rhs); }
+    public Val add(float rhs)  { return new Val(min + rhs, avg + rhs, max + rhs); } public Val sub(float rhs) { return add(-rhs); }
+    public Val mult(float rhs) { return new Val(min * rhs, avg * rhs, max * rhs); } public Val div(float rhs) { return mult(1f/rhs); }
   }
 
   public static float parseFloatLoc(String s) {
     try {
-      return NumberFormat.getNumberInstance().parse(s).floatValue();
+      return Objects.requireNonNull(NumberFormat.getNumberInstance().parse(s)).floatValue();
     } catch (ParseException exc) {
       return 0.0f; // behave like C
     }
   }
   
-  private SharedPreferences pref_ = null;
+  private final SharedPreferences pref_;
   
   public Promille(SharedPreferences pref) {
     pref_ = pref;
@@ -148,7 +149,7 @@ public class Promille {
   {
     SharedPreferences.Editor ed = pref_.edit();
     setConfig(ed, method, var, rate, rvar, rf, rm, rfv, rmv);
-    ed.commit();
+    ed.apply();
   }
   
 }

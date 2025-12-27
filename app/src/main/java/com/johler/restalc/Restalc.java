@@ -4,6 +4,7 @@ import static android.app.UiModeManager.MODE_NIGHT_NO;
 import static android.app.UiModeManager.MODE_NIGHT_YES;
 import static android.support.v7.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
@@ -26,6 +27,7 @@ import com.johler.restalc.ifc.App;
 
 import java.util.Map;
 
+@SuppressWarnings("SameParameterValue")
 public class Restalc extends AppCompatActivity implements App<AppCompatActivity, AppCompatDelegate> {
 
   private static final int  MY_ACCEPTABLE_DRINKING_AGE = 16;
@@ -52,7 +54,8 @@ public class Restalc extends AppCompatActivity implements App<AppCompatActivity,
     ((EditText) findViewById(id)).setText(String.format(fmt, pref_.getInt(prefKey, dflt)));
   }
   private void intCtl(int id, String prefKey, int dflt) { intCtl(id, prefKey, "%d", dflt); }
-  
+
+  @SuppressWarnings("ApplySharedPref")
   public void savePreferences() {
     SharedPreferences.Editor ed = pref_.edit();
     ed.putFloat("time",   floatCtl(R.id.edit_time));
@@ -113,7 +116,8 @@ public class Restalc extends AppCompatActivity implements App<AppCompatActivity,
     float  alc      = 0.0f, amt = 0.0f;
     for (int i = 0; i < cnr_.getChildCount(); i++) {
       DrinkItemView drink = (DrinkItemView) cnr_.getChildAt(i);
-      drinkDef += drink.getName() + ";" + drink.getPercent().toString() + ";" + drink.getAmount();
+        //noinspection StringConcatenationInLoop
+        drinkDef += drink.getName() + ";" + drink.getPercent().toString() + ";" + drink.getAmount();
       if (i + 1 < cnr_.getChildCount()) drinkDef += "|";
       alc += drink.getAlcohol();
       amt += drink.getAmount();
@@ -209,7 +213,7 @@ public class Restalc extends AppCompatActivity implements App<AppCompatActivity,
     SharedPreferences.Editor ed = pref_.edit();
     ed.clear();
     ed.putString("drinks", drinks);
-    ed.commit();
+    ed.apply();
     loadPreferences();
   }
   
@@ -226,7 +230,7 @@ public class Restalc extends AppCompatActivity implements App<AppCompatActivity,
       calc_ = new Promille(pref_);
 
       setContentView(R.layout.activity_restalc);
-      cnr_  = (ViewGroup) findViewById(R.id.list_drinks);
+      cnr_  = findViewById(R.id.list_drinks);
 
       setDarkMode(false, false);
 
@@ -265,10 +269,11 @@ public class Restalc extends AppCompatActivity implements App<AppCompatActivity,
     return super.onPrepareOptionsMenu(menu);
   }
 
+  @SuppressLint("NonConstantResourceId")
   @Override
   public boolean onOptionsItemSelected(MenuItem item) {
-    DrinkItemView drink = null;
-    
+    DrinkItemView drink;
+
     switch (item.getItemId()) {
       case R.id.menu_ok: {
         onViewRestalc(null);
@@ -293,7 +298,8 @@ public class Restalc extends AppCompatActivity implements App<AppCompatActivity,
     }
     return super.onOptionsItemSelected(item);
   }
-  
+
+  @SuppressLint("NonConstantResourceId")
   @Override
   public boolean onContextItemSelected(MenuItem item) {
     switch (item.getItemId()) {

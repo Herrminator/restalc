@@ -1,4 +1,26 @@
 <project version="4">
+  <component name="EntryPointsManager">
+    <pattern value="com.johler.restalc.DetailsActivity" />
+    <pattern value="com.johler.restalc.Promille.Val" method="div" />
+    <pattern value="com.johler.restalc.DrinkItemView" />
+    <pattern value="com.johler.restalc.DrinkItemView" method="DrinkItemView" />
+    <pattern value="com.johler.restalc.GraphView" />
+    <pattern value="com.johler.restalc.GraphView" method="GraphView" />
+    <pattern value="com.johler.restalc.Restalc" method="onResetAll" />
+    <pattern value="com.johler.restalc.Restalc" method="onShowInfo" />
+    <pattern value="com.johler.restalc.Restalc" method="onToggleAdvanced" />
+    <pattern value="com.johler.restalc.Restalc" method="onToggleSettings" />
+    <pattern value="com.johler.restalc.ViewActivity" method="onViewDetails" />
+    <pattern value="com.johler.restalc.Promille" />
+    <pattern value="com.johler.restalc.Promille" method="Promille" />
+    <pattern value="com.johler.restalc.Restalc" />
+    <pattern value="com.johler.restalc.Promille" method="setConfig" />
+    <pattern value="com.johler.restalc.Promille.Val" method="sub" />
+    <pattern value="com.johler.restalc.Promille.Val" />
+    <pattern value="com.johler.restalc.ViewActivity" />
+    <pattern value="com.johler.restalc.GraphView.Printer" method="Printer" />
+    <pattern value="com.johler.restalc.ViewActivity" method="ViewActivity" />
+  </component>
   <component name="ExternalStorageConfigurationManager" enabled="true" />
   <component name="NullableNotNullManager">
     <option name="myDefaultNullable" value="android.support.annotation.Nullable" />

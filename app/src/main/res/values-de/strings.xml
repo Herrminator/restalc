@@ -72,7 +72,7 @@
     <string name="txt_min">&#x2000;Min.</string>
     <string name="txt_max">&#x2000;Max.</string>
     
-    <string name="help_tap">Zum Bearbeiten nocheinmal berühren</string>
+    <string name="help_tap">Zum Bearbeiten noch einmal berühren</string>
     
     <string name="error_name">Bitte benennen sie ihr Getränk!</string>
     <string name="error_percent">Wasser zählt nicht!</string>

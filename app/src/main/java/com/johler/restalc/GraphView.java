@@ -16,17 +16,20 @@ import android.view.View;
 
 import com.johler.restalc.Promille.Val;
 
-public class GraphView extends View {
-    private float NORMAL    = 24f;
+import java.util.Locale;
+
+@SuppressWarnings("SameParameterValue")
+public class GraphView extends View { private float NORMAL    = 24f;
   private float SMALL     = 16f;
   private float PIXEL     =  1f;
 
   private /* final */  Typeface BOLD;
 
-  private Promille  calc_   = null;
-  private Paint     paint_  = new Paint();
-  private Path      path_   = new Path();
-  private Resources res_    = null;
+  private       Promille  calc_   = null;
+  private final Paint     paint_  = new Paint();
+  private final Path      path_   = new Path();
+  private       Resources res_    = null;
+  private       Locale    loc_    = null;
 
   private ColorMap colorMap = null;
 
@@ -49,6 +52,7 @@ public class GraphView extends View {
  
   private void init(Context ctx) {
     res_ = ctx.getResources();
+    loc_ = res_.getConfiguration().getLocales().get(0); // primary locale
 
     NORMAL = res_.getDimensionPixelSize(R.dimen.fontNormal);
     SMALL  = res_.getDimensionPixelSize(R.dimen.fontSmall);
@@ -62,8 +66,9 @@ public class GraphView extends View {
   }
 
   private class Printer {
-    Canvas  cv = null;
-    public  float y = 0f, lh = 0f, cw = 0f;
+    protected final Canvas  cv;
+    public    final float lh, cw;
+    private         float y;
     
     Printer(Canvas canvas, float start, float lineHeight, float widthChar) {
       cv = canvas; lh = lineHeight; y = start+lh; cw = widthChar;
@@ -77,7 +82,7 @@ public class GraphView extends View {
       Typeface tf = null;
       if (size  != 0f)   { sz  = paint_.getTextSize(); paint_.setTextSize(size); }
       if (typef != null) { tf  = paint_.getTypeface(); paint_.setTypeface(tf); }
-      if (color != null) { col = paint_.getColor();    paint_.setColor(color.intValue()); }
+      if (color != null) { col = paint_.getColor();    paint_.setColor(color); }
       
       cv.drawText(txt, x, yy, paint_);
 
@@ -120,12 +125,12 @@ public class GraphView extends View {
   private String rstr(int id, Object... obj) { return res_.getString(id, obj); }
   
   public static String hm(float tm, float delay, String fmt) {
-    if (tm > 0f) tm += delay; else return "\u2013\u2013:\u2013\u2013";
+    if (tm > 0f) tm += delay; else return "––:––"; // \\u2013 "En-Dash"!
     return String.format(fmt, (int)tm, (int)((tm-(int)tm) * 60)).replace(' ', '\u2000');
   }
   public static String hm(float tm, float delay)  { return hm(tm, delay, "%2d:%02d"); }
   
-  private String pm(float conc, String fmt) { return String.format(fmt + "\u2030", conc); }
+  private String pm(float conc, String fmt) { return String.format(fmt + "‰", conc); }
   private String pm(float conc)             { return pm(conc, "%.1f"); }
 
   @SuppressLint("DrawAllocation")
@@ -170,7 +175,7 @@ public class GraphView extends View {
     String hra = hr + " " + rstr(R.string.txt_after_drinks);
     prval(prt, "", rstr(R.string.txt_avg), rstr(R.string.txt_min), rstr(R.string.txt_max), "", "%s",
           colorMap.DIM, colorMap.DIM, colorMap.DIM, colorMap.DIM); prt.lf();
-    prval(prt, "", av, mn, mx, "\u2030", "\u2000%4.2f", colorMap.TEXT, av >= legal ? colorMap.LIGHT_RED : colorMap.LIGHT_GREEN); prt.lf();
+    prval(prt, "", av, mn, mx, "‰", "\u2000%4.2f", colorMap.TEXT, av >= legal ? colorMap.LIGHT_RED : colorMap.LIGHT_GREEN); prt.lf();
     prt.adv(hl/4f);
     if (mx > legal)               { prval(prt, pm(legal), legtm, meal,  hr, colorMap.LIGHT_RED, colorMap.LIGHT_RED); prt.lf(); }
     if (mx > .8f && legal != .8f) { prval(prt, pm(0.8f),  p8tm,  meal,  hr, colorMap.DARK_RED, colorMap.DARK_RED); prt.lf(); }
@@ -204,7 +209,7 @@ public class GraphView extends View {
     paint_.setColor(colorMap.DARK_BLUE); paint_.setStyle(Style.STROKE);  paint_.setStrokeWidth(2);
     cv.drawPath(p, paint_);
     float[] avgLines = { 0f, h, delay*xs, h-max.avg*ys, delay*xs, h-max.avg*ys, (sav)*xs, h};
-    cv.drawLines(avgLines, paint_); 
+    cv.drawLines(avgLines, paint_);
     paint_.setStrokeWidth(1);
     
     // Other lines and markers (draw over graph)
@@ -230,25 +235,25 @@ public class GraphView extends View {
     paint_.setColor(colorMap.TEXT);
 
     cv.drawLine(0, top, w, top, paint_);  // top hor. line and label
-    cv.drawText(String.format("%.2f\u2030", mx), 4, top+hls, paint_);
+    cv.drawText(String.format(loc_, "%.2f‰", mx), 4, top+hls, paint_);
 
     for (int i = 0; i < (int)(mx / 0.1f) + 1; i++) { // y-ticks and labels
       cv.drawLine(0f, h-i*ys*.1f, 3f, h-i*ys*.1f, paint_);
       if (i > 0 && (int)(i *.1f) == i*.1f) {
         cv.drawLine(0f, h-i*ys*.1f, w, h-i*ys*.1f, paint_);
-        cv.drawText(String.format("%.1f", i*.1f), 4, h-i*ys*.1f+hls+1f, paint_);
+        cv.drawText(String.format(loc_, "%.1f", i*.1f), 4, h-i*ys*.1f+hls+1f, paint_);
       }
     }
     for (int i = 1; i < (int)smx + 2; i++) { // x-ticks and labels
       cv.drawLine(i*xs, top, i*xs , top+3f, paint_);
       if (i % 2 == 0)
-        cv.drawText(String.format("%dh", i), i*xs-wcs, top+hls+4f, paint_);
+        cv.drawText(String.format(loc_, "%dh", i), i*xs-wcs, top+hls+4f, paint_);
     }
     
     for (int i = 0; i < (int)(smx-stop) + 2; i++) { // x-ticks after drinking 
       cv.drawLine((i+stop)*xs, h, (i+stop)*xs , h-3f, paint_);
       if (i % 2 == 0 && i > 0)
-        cv.drawText(String.format("%dh", i), (i+stop)*xs-wcs, h-hls-1f, paint_);
+        cv.drawText(String.format(loc_,"%dh", i), (i+stop)*xs-wcs, h-hls-1f, paint_);
     }
     paint_.setTextSize(NORMAL);
     

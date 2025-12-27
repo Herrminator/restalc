@@ -1,12 +1,15 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:importantForAutofill="noExcludeDescendants"
+    tools:importantForAccessibility="noHideDescendants"
+    tools:ignore="LabelFor">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical" >
-
+        android:orientation="vertical">
 
 
         <TextView
@@ -20,7 +23,7 @@
             android:id="@+id/list_drinks"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" >
+            android:orientation="vertical">
 
 
             <com.johler.restalc.DrinkItemView
@@ -58,14 +61,12 @@
             android:text="@string/label_settings"
             android:textAppearance="?android:attr/textAppearanceMedium" />
 
-        
-
 
         <LinearLayout
             android:id="@+id/layout_settings"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" >
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/label_meal"
@@ -92,7 +93,6 @@
                 android:entries="@array/sex" />
 
 
-
             <TextView
                 android:id="@+id/label_weight"
                 android:layout_width="wrap_content"
@@ -105,9 +105,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ems="10"
-                android:inputType="number" >
-            </EditText>
-
+                android:inputType="number"/>
 
 
             <TextView
@@ -125,7 +123,6 @@
                 android:inputType="number" />
 
 
-
             <TextView
                 android:id="@+id/label_age"
                 android:layout_width="wrap_content"
@@ -139,7 +136,6 @@
                 android:layout_height="wrap_content"
                 android:ems="10"
                 android:inputType="number" />
-
 
 
             <TextView
@@ -157,10 +153,6 @@
                 android:inputType="numberDecimal" />
 
 
-
-
-
-
             <CheckedTextView
                 android:id="@+id/label_advanced"
                 android:layout_width="match_parent"
@@ -174,20 +166,17 @@
                 android:textAppearance="?android:attr/textAppearanceMedium" />
 
 
-
-
             <LinearLayout
                 android:id="@+id/layout_advanced"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical" >
+                android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/label_method"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/label_method" />
-
 
 
                 <Spinner
@@ -209,10 +198,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ems="10"
-                    android:inputType="numberDecimal" >
+                    android:inputType="numberDecimal">
 
                 </EditText>
-
 
 
                 <TextView
@@ -227,7 +215,6 @@
                     android:layout_height="wrap_content"
                     android:ems="10"
                     android:inputType="numberDecimal" />
-
 
 
                 <TextView
@@ -245,7 +232,6 @@
                     android:inputType="numberDecimal" />
 
 
-
                 <TextView
                     android:id="@+id/label_rf"
                     android:layout_width="wrap_content"
@@ -259,7 +245,6 @@
                     android:layout_height="wrap_content"
                     android:ems="10"
                     android:inputType="numberDecimal" />
-
 
 
                 <TextView
@@ -289,14 +274,14 @@
                     android:entries="@array/dark_mode" />
 
                 <LinearLayout
+                    style="?android:attr/buttonBarStyle"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content" >
-
-
+                    android:layout_height="wrap_content">
 
 
                     <Button
                         android:id="@+id/button_advreset"
+                        style="?android:attr/buttonBarButtonStyle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:onClick="onResetAll"
@@ -305,6 +290,7 @@
 
                     <Button
                         android:id="@+id/button_advhelp"
+                        style="?android:attr/buttonBarButtonStyle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:onClick="onShowInfo"
@@ -319,20 +305,23 @@
         <RelativeLayout
             android:id="@+id/RelativeLayout1"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" >
+            android:layout_height="wrap_content">
 
             <Button
                 android:id="@+id/button_done"
+                style="@style/Widget.AppCompat.Button.Borderless"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
                 android:layout_alignParentTop="true"
+                android:layout_alignParentEnd="true"
+                android:layout_marginTop="3dp"
+                android:layout_marginEnd="-1dp"
                 android:onClick="onViewRestalc"
                 android:text="@string/label_done" />
 
         </RelativeLayout>
 
-        
+
     </LinearLayout>
 
 </ScrollView>
