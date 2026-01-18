@@ -62,3 +62,7 @@ object Util {
     }
 
 }
+
+@Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION)
+annotation class ExcludeFromGeneratedCoverage
+

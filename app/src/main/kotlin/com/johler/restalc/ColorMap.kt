@@ -35,7 +35,7 @@ class ColorMap(nightMode: Boolean) {
     init {
         if (nightMode) {
             TEXT = Color.WHITE
-            DIM = Color.DKGRAY
+            DIM = Color.GRAY
         }
     }
 

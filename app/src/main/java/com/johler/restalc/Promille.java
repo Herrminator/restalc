@@ -1,7 +1,9 @@
 package com.johler.restalc;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.support.annotation.NonNull;
 
 import java.text.NumberFormat;
 import java.text.ParseException;
@@ -38,6 +40,11 @@ public class Promille {
     
     public Val add(float rhs)  { return new Val(min + rhs, avg + rhs, max + rhs); } public Val sub(float rhs) { return add(-rhs); }
     public Val mult(float rhs) { return new Val(min * rhs, avg * rhs, max * rhs); } public Val div(float rhs) { return mult(1f/rhs); }
+
+      @Override @NonNull @SuppressLint("DefaultLocale") // the conversion is for debugging / information only
+      public String toString() {
+          return String.format("Val{min=%.3f, avg=%.3f, max=%.3f}", min, avg, max);
+      }
   }
 
   public static float parseFloatLoc(String s) {
@@ -55,7 +62,7 @@ public class Promille {
   }
   
   public Promille(Context ctx) {
-    pref_ = ctx.getSharedPreferences("promille-prefs", Context.MODE_PRIVATE);
+    this(ctx.getSharedPreferences("promille-prefs", Context.MODE_PRIVATE));
   }
   
   /*
@@ -67,6 +74,18 @@ public class Promille {
     else               return 2.447f - 0.09516f * age + 0.1074f * height * 100.0f + 0.3362f * weight;
   }
 
+    /**
+     * Calculate the concentration and delays according to Widmark or Widmark / Watson.<br/>
+     *
+     * @param alcohol - consumed
+     * @param time - to consume
+     * @param meal - considered for delays
+     * @param sex - see documentation
+     * @param age - same
+     * @param height - same
+     * @param weight - same
+     * @param legal - legal alcohol concentration limit
+     */
   public void calc(float alcohol, float time, int meal, int sex, int age, float height, float weight, float legal) {
     if (getMethod() == WIDMARK_WATSON) {
       tbw_ = TBW(sex, age, height, weight);
@@ -86,6 +105,9 @@ public class Promille {
     legal_   = legal;
   }
 
+  /*
+   * Calculate the remaining concentration after starting with `conc`
+   */
   private float rest(float conc, float delayed, float time, float rate, float rateVar) {
     float cmax = conc;
     if (delayed != 0f)
@@ -94,7 +116,13 @@ public class Promille {
                                   cmax - (time - delayed) * (rate + rateVar);
     return Math.max(rest, 0f);
   }
-  
+
+    /**
+     * Calculate the remaining concentration starting from the currently set value.
+     *
+     * @param time - time after current measurement / calculation
+     * @return a {@link Promille.Val}-object containing the error margins.
+     */
   public Val rest(float time) {
     float conc = getConcentration(), delayed = getDelayed(), var = getVar(),
           rate = getRate(),          rvar    = getRVar();
@@ -133,7 +161,7 @@ public class Promille {
   public float getRMale()   { return pref_.getFloat("rm",     0.73f); }    // Rate correction
   public float getRFVar()   { return pref_.getFloat("rfv",    0.082f); }   // Rate correction error factor
   public float getRMVar()   { return pref_.getFloat("rmv",    0.067f); }   // Rate correction error factor
-  
+
   public void setConfig(SharedPreferences.Editor ed,
                         int   method, float var, float rate, float rvar,
                         float rf,     float rm,  float rfv,  float rmv)
