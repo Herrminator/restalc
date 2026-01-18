@@ -1,0 +1,9 @@
+# seems to be the new default. But this prevents debugging, at least in Eclipse
+#mock-maker-inline
+
+# So if you want to debug, use this. But be aware, that final classes cannot be mocked!
+# !!! Android Note !!!
+# Debugging is actually OK! Coverage is the problem:
+#    "Mockito cannot mock this class"
+# See: https://github.com/mockito/mockito/issues/3723 (nothing happening there ;( )
+mock-maker-subclass

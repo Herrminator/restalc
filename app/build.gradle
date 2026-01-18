@@ -1,6 +1,7 @@
 apply plugin: 'com.android.application'
 // well, at least another 2MB added to APK ;)
 apply plugin: 'org.jetbrains.kotlin.android'
+apply plugin: 'de.mannodermaus.android-junit5'
 
 android.applicationVariants.all { variant ->
     variant.outputs.all {
@@ -17,6 +18,8 @@ android {
         targetSdkVersion 34
         versionCode 4
         versionName "0.2.1"
+        // see also: https://github.com/mannodermaus/android-junit5/wiki/Getting-Started
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 
     buildTypes {
@@ -33,7 +36,7 @@ android {
     }
 
     androidResources {
-        generateLocaleConfig true
+        generateLocaleConfig = true
     }
 
     dependencies {
@@ -57,7 +60,22 @@ android {
         }
         So instead, as long as we're targeting Android 9 (SDK 28):
         */
-        implementation "com.android.support:appcompat-v7:28.0.0" // only 2MB bloat
+        implementation libs.appcompat.v7 // only 2MB bloat
+        // see https://github.com/mannodermaus/android-junit5/wiki/Getting-Started
+        // and https://discuss.gradle.org/t/caused-by-org-junit-platform-commons-junitexception-outputdirectoryprovider-not-available-probably-due-to-unaligned-versions-of-the-junit-platform-engine-and-junit-platform-launcher-jars-on-the-classpath-module-path/51344/2
+        testRuntimeOnly libs.junit.launcher
+        testRuntimeOnly libs.junit.engine
+        testImplementation libs.junit.jupiter
+        testImplementation libs.hamcrest
+        testImplementation libs.mockito
+        testImplementation libs.mockito.kotlin
+        // Instrumentation tests need Junit 4 ;( - and that won't change:
+        // https://issuetracker.google.com/issues/127100532 (Status: `Won't fix (infeasible)`)
+        testImplementation libs.junit
+        testImplementation libs.junit.vintage.engine
+        androidTestImplementation libs.androidx.junit
+        androidTestImplementation libs.androidx.espresso.core
+        androidTestImplementation libs.androidx.espresso.intents
 
     }
     compileOptions {
@@ -67,6 +85,21 @@ android {
 
     kotlinOptions {
         jvmTarget = JavaVersion.VERSION_17
+    }
+    // https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+    configurations {
+        mockitoAgent
+    }
+    dependencies {
+        testImplementation(libs.mockito)
+        mockitoAgent(libs.mockito) {
+            transitive = false
+        }
+    }
+
+    tasks.withType(Test).configureEach {
+        jvmArgs += "-javaagent:${configurations.mockitoAgent.asPath}"
+        project.logger.warn "WARNING(DITJ): Inline mocking is disabled! See: app/src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker"
     }
 }
 

@@ -8,6 +8,7 @@ local.properties
 *.apk
 *.class
 *.bak
+*.log
 *.org
 *.org.java
 *.sav

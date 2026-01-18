@@ -1,4 +1,4 @@
-@if exist C:\jbit_dev\bin\setenv21.cmd call C:\jbit_dev\bin\setenv21.cmd
+@set JAVA_HOME=C:\Users\johlet\Develop\android\android-studio\jbr
 @if "%DEBUG%" == "" @echo off
 @rem ##########################################################################
 @rem
